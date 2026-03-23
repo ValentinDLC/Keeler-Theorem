@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le Théorème de Futurama — Puzzle des Permutations</title>
+<style>
+  :root {
+    --bg: #0a0a1a;
+    --surface: #13132a;
+    --surface2: #1c1c3a;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #2a2a4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 12px;
+  }
+
+  /* === HEADER === */
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 760px;
+    padding: 0 4px;
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(18px, 5vw, 34px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #c4b5fd, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: clamp(11px, 3vw, 14px);
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* === MAIN LAYOUT === */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+    max-width: 900px;
+  }
+  @media (max-width: 640px) {
+    .main-grid { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  /* === PANEL === */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title::before {
+    content: '';
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* === SCENARIO PANEL === */
+  .scenario-panel {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #1a0a3a, #0a1a3a);
+    border-color: #3a1a6a;
+  }
+
+  .level-selector {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .level-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: clamp(11px, 3vw, 13px);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+    min-width: 60px;
+    text-align: center;
+  }
+  .level-btn:hover { border-color: var(--accent); color: var(--text); }
+  .level-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 700;
+  }
+
+  .scenario-desc {
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: clamp(11px, 3vw, 13px);
+    line-height: 1.7;
+    color: #c4b5fd;
+    margin-bottom: 14px;
+  }
+  .scenario-desc strong { color: white; }
+
+  /* === CHARACTERS === */
+  .chars-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .char-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .body-slot {
+    width: clamp(46px, 12vw, 60px);
+    height: clamp(54px, 14vw, 70px);
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 5vw, 24px);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: var(--surface2);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .body-slot:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .body-slot:active { transform: scale(0.95); }
+  .body-slot.selected {
+    border-color: var(--accent2);
+    box-shadow: 0 0 14px rgba(6,182,212,0.5);
+    transform: translateY(-3px);
+  }
+  .body-slot.target-reached { border-color: var(--success); background: rgba(16,185,129,0.15); }
+  .body-slot .mind-tag {
+    font-size: clamp(8px, 2.5vw, 11px);
+    font-weight: 700;
+    padding: 2px 4px;
+    border-radius: 4px;
+    margin-top: 2px;
+  }
+  .char-name {
+    font-size: clamp(9px, 2.5vw, 11px);
+    color: var(--muted);
+    text-align: center;
+    max-width: clamp(46px, 12vw, 60px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* helper chars displayed inline with the main chars */
+  .helper-chars-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  /* === CONTROLS === */
+  .controls-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    justify-content: center;
+  }
+  .btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: none;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+    min-width: 90px;
+    max-width: 200px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #9333ea);
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-solve {
+    background: linear-gradient(135deg, var(--accent3), #d97706);
+    color: #1a1a00;
+  }
+  .btn-solve:hover { opacity: 0.9; }
+
+  /* === THEORY PANEL === */
+  .theory-panel { font-size: clamp(11px, 3vw, 13px); line-height: 1.7; }
+  .formula-box {
+    background: #0a0a20;
+    border: 1px solid #2a2a5a;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Consolas', monospace;
+    font-size: clamp(10px, 2.5vw, 12px);
+    color: #a5f3fc;
+    margin: 10px 0;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .perm-notation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .perm-cycle {
+    background: rgba(124, 58, 237, 0.2);
+    border: 1px solid rgba(124, 58, 237, 0.4);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: monospace;
+    font-size: clamp(11px, 3vw, 13px);
+    color: #c4b5fd;
+  }
+
+  /* === LOG PANEL === */
+  .log-list {
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .log-item {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: clamp(10px, 2.5vw, 12px);
+    border-left: 3px solid var(--accent);
+    line-height: 1.4;
+  }
+  .log-item.swap { border-left-color: var(--accent2); }
+  .log-item.helper { border-left-color: var(--accent3); }
+  .log-item.success { border-left-color: var(--success); }
+  .log-item.reset { border-left-color: var(--muted); }
+  .log-step { font-weight: 700; color: var(--accent2); margin-right: 4px; }
+
+  /* === STATUS BAR === */
+  .status-bar {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stat-group { display: flex; gap: 16px; flex-wrap: wrap; }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stat-value {
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #c4b5fd, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .stat-label { font-size: clamp(8px, 2vw, 10px); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  .progress-bar-wrap {
+    flex: 1;
+    min-width: 100px;
+    background: var(--surface2);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+
+  /* === KEELER THEOREM BOX === */
+  .theorem-box {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #0a1a0a, #1a2a0a);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .theorem-title {
+    font-size: clamp(12px, 3vw, 14px);
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .theorem-text {
+    font-size: clamp(11px, 3vw, 13px);
+    line-height: 1.8;
+    color: #a7f3d0;
+  }
+  .theorem-text strong { color: white; }
+
+  /* === WIN MODAL === */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: linear-gradient(135deg, #1a0a3a, #0a1a3a);
+    border: 1px solid rgba(124,58,237,0.5);
+    border-radius: 20px;
+    padding: clamp(20px, 6vw, 36px);
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-emoji { font-size: clamp(36px, 10vw, 52px); margin-bottom: 10px; }
+  .modal h2 { font-size: clamp(18px, 5vw, 24px); font-weight: 800; color: #c4b5fd; margin-bottom: 8px; }
+  .modal p { color: var(--muted); font-size: clamp(12px, 3vw, 14px); line-height: 1.6; margin-bottom: 16px; }
+  .modal-stats { display: flex; gap: 20px; justify-content: center; margin-bottom: 16px; }
+
+  /* === HINT === */
+  .hint-box {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: clamp(11px, 3vw, 12px);
+    color: #fcd34d;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* === SEPARATOR LABEL for helpers === */
+  .helper-label {
+    text-align: center;
+    font-size: 10px;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 12px;
+    display: none;
+  }
+  .helper-label.visible { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🧠 Théorème de Keeler · Algèbre des Permutations</div>
+  <h1>Le Prisonnier de Benda</h1>
+  <p class="subtitle">
+    La machine échange deux esprits — mais <strong>jamais la même paire deux fois</strong>. 
+    Remets chaque esprit dans son corps d'origine. Comme Ken Keeler l'a prouvé dans Futurama.
+  </p>
+</header>
+
+<div class="main-grid">
+
+  <!-- SCENARIO -->
+  <div class="panel scenario-panel">
+    <div class="panel-title">🎮 Puzzle</div>
+    <div class="level-selector" id="levelSelector"></div>
+    <div class="scenario-desc" id="scenarioDesc"></div>
+
+    <div style="text-align:center; margin-bottom:8px; font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase;">— Corps principaux —</div>
+    <div class="chars-row" id="charsRow"></div>
+
+    <div class="helper-label" id="helperLabel">— Assistants (corps neutres) —</div>
+    <div class="chars-row" id="helperRow"></div>
+
+    <div class="controls-row">
+      <button class="btn btn-secondary" onclick="resetLevel()">↺ Réinit.</button>
+      <button class="btn btn-solve" onclick="showHint()">💡 Indice</button>
+      <button class="btn btn-primary" onclick="addHelperManual()">➕ Assistant</button>
+      <button class="btn btn-secondary" onclick="solveAuto()" style="background:linear-gradient(135deg,#1e3a5f,#1a2a4a);border-color:#2a4a6a;color:#67e8f9">⚡ Auto</button>
+    </div>
+
+    <div class="hint-box" id="hintBox" style="display:none"></div>
+  </div>
+
+  <!-- THEORY -->
+  <div class="panel theory-panel">
+    <div class="panel-title">📐 Théorie des permutations</div>
+    <div id="theoryContent">
+      <p style="color:var(--muted); font-size:12px;">Commence le puzzle pour voir la notation mathématique de la permutation courante.</p>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="panel">
+    <div class="panel-title">📋 Historique</div>
+    <div class="log-list" id="logList">
+      <div class="log-item" style="color:var(--muted); border-left-color:var(--muted);">Aucun échange. Clique sur deux corps pour les échanger.</div>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar">
+    <div class="stat-group">
+      <div class="stat">
+        <div class="stat-value" id="swapCount">0</div>
+        <div class="stat-label">Échanges</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="minSwaps">?</div>
+        <div class="stat-label">Min. théorique</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="wrongCount">0</div>
+        <div class="stat-label">Mal placés</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
+      <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">Progression</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THEOREM -->
+  <div class="theorem-box">
+    <div class="theorem-title">📜 Théorème de Keeler (2010)</div>
+    <p class="theorem-text">
+      <strong>Énoncé :</strong> Pour toute permutation σ ∈ Sₙ, il est possible de remettre chaque élément en place
+      en utilisant uniquement des transpositions (échanges de 2 éléments), 
+      même avec la contrainte qu'aucune paire ne peut être échangée deux fois —
+      <strong>en ajoutant au plus 2 nouveaux éléments</strong> (les « assistants »).
+      <br><br>
+      <strong>Preuve :</strong> Décompose σ en cycles. Pour un k-cycle (a₁ a₂ … aₖ), applique k−1 transpositions.
+      Si plusieurs cycles ont utilisé les mêmes paires, deux témoins x, y (nouveaux corps vierges) 
+      servent d'intermédiaires pour « déverrouiller » les cycles bloqués.
+    </p>
+  </div>
+
+</div>
+
+<!-- WIN MODAL -->
+<div class="modal-overlay" id="winModal">
+  <div class="modal">
+    <div class="modal-emoji">🎉</div>
+    <h2>Permutation résolue !</h2>
+    <p id="winMsg"></p>
+    <div class="modal-stats">
+      <div class="stat">
+        <div class="stat-value" id="winSwaps">0</div>
+        <div class="stat-label">Échanges</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="winMin">0</div>
+        <div class="stat-label">Minimum</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="nextLevel()" style="width:100%">Niveau suivant →</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const LEVELS = [
+  {
+    name: "Niveau 1 — Simple",
+    desc: "<strong>Fry et Leela</strong> ont échangé leurs esprits. La machine a <em>déjà été utilisée</em> sur cette paire (Fry↔Leela) — tu dois passer par <strong>Bender</strong> comme intermédiaire pour les remettre dans leurs corps.",
+    chars: [
+      { name: "Fry",    emoji: "🧑", color: "#ef4444" },
+      { name: "Leela",  emoji: "👁️", color: "#8b5cf6" },
+      { name: "Bender", emoji: "🤖", color: "#6b7280" },
+    ],
+    initial: [1, 0, 2],
+    initialUsedPairs: ['0-1'], // esprits Fry(0) et Leela(1) ont déjà échangé
+  },
+  {
+    name: "Niveau 2 — Trio",
+    desc: "<strong>Fry, Leela et le Professeur</strong> sont mélangés en cycle. Les paires <strong>Fry↔Leela</strong> et <strong>Leela↔Prof</strong> ont <em>déjà utilisé la machine</em> — il faut passer par <strong>Amy</strong> comme témoin !",
+    chars: [
+      { name: "Fry",   emoji: "🧑", color: "#ef4444" },
+      { name: "Leela", emoji: "👁️", color: "#8b5cf6" },
+      { name: "Prof",  emoji: "👴", color: "#3b82f6" },
+      { name: "Amy",   emoji: "💁", color: "#ec4899" },
+    ],
+    initial: [1, 2, 0, 3],
+    initialUsedPairs: ['0-1', '1-2'], // Fry↔Leela et Leela↔Prof épuisées
+  },
+  {
+    name: "Niveau 3 — Double cycle",
+    desc: "<strong>Fry↔Leela</strong> et <strong>Bender↔Amy</strong> ont échangé leurs esprits. Ces deux paires ont <em>déjà utilisé la machine</em> — il faut des assistants pour les débloquer !",
+    chars: [
+      { name: "Fry",    emoji: "🧑", color: "#ef4444" },
+      { name: "Leela",  emoji: "👁️", color: "#8b5cf6" },
+      { name: "Bender", emoji: "🤖", color: "#6b7280" },
+      { name: "Amy",    emoji: "💁", color: "#ec4899" },
+      { name: "Kif",    emoji: "🐟", color: "#06b6d4" },
+    ],
+    initial: [1, 0, 3, 2, 4],
+    initialUsedPairs: ['0-1', '2-3'], // esprits Fry↔Leela et Bender↔Amy déjà utilisés
+  },
+  {
+    name: "Niveau 4 — Le vrai épisode",
+    desc: "<strong>Fry↔Leela</strong>, <strong>Prof↔Amy</strong> et <strong>Bender↔Kif</strong> ont tous échangé leurs esprits. C'est exactement le scénario du Prisonnier de Benda ! Toutes les paires directes sont épuisées ET les paires croisées les plus utiles aussi. Il faut <strong>2 assistants</strong> (comme Washbucket et Sweet Clyde dans l'épisode) — chaque 2-cycle nécessite 4 swaps via les helpers.",
+    chars: [
+  { name: "Fry",    emoji: "🙂", color: "#ef4444" },
+  { name: "Leela",  emoji: "👁", color: "#8b5cf6" },
+  { name: "Prof",   emoji: "👴", color: "#3b82f6" },
+  { name: "Amy",    emoji: "👩🏻", color: "#ec4899" },
+  { name: "Bender", emoji: "🤖", color: "#6b7280" },
+  { name: "Kif",    emoji: "👽", color: "#06b6d4" },
+],
+    // 3 paires de 2-cycles : exactement l'épisode
+    initial: [1, 0, 3, 2, 5, 4],
+    // Paires directes + paires croisées cls épuisées : impossible sans 2 assistants
+    initialUsedPairs: ['0-1','2-3','4-5','0-2','0-4','1-3','1-5'],
+  },
+];
+
+// ============================================================
+//  STATE
+// minds[bodyIdx] = mindIdx  → quel esprit est dans quel corps
+// usedPairs : Set de clés "min(mindA)-max(mindB)" — paires d'ESPRITS ayant déjà échangé
+// ============================================================
+let levelIdx = 0;
+let minds = [];
+let usedPairs = new Set();
+let selected = null;
+let swapCount = 0;
+let logEntries = [];
+let helpers = [];
+
+// ============================================================
+//  NOMMAGE
+// ============================================================
+function getBodyOwner(bodyIdx) {
+  const lv = LEVELS[levelIdx];
+  return bodyIdx < lv.chars.length ? lv.chars[bodyIdx] : helpers[bodyIdx - lv.chars.length];
+}
+function getMindOwner(mindIdx) {
+  const lv = LEVELS[levelIdx];
+  return mindIdx < lv.chars.length ? lv.chars[mindIdx] : helpers[mindIdx - lv.chars.length];
+}
+
+// Clé de paire basée sur les ESPRITS présents dans deux corps
+function pairKey(bodyA, bodyB) {
+  const mA = minds[bodyA], mB = minds[bodyB];
+  return `${Math.min(mA,mB)}-${Math.max(mA,mB)}`;
+}
+
+// Combien de corps principaux ont le mauvais esprit
+function countWrongMain() {
+  const n = LEVELS[levelIdx].chars.length;
+  let w = 0;
+  for (let i = 0; i < n; i++) if (minds[i] !== i) w++;
+  return w;
+}
+
+// Minimum théorique : n - nb_cycles sur la permutation initiale
+function computeMin() {
+  const lv = LEVELS[levelIdx];
+  const n = lv.chars.length;
+  const visited = new Array(n).fill(false);
+  let cycles = 0;
+  for (let i = 0; i < n; i++) {
+    if (!visited[i]) {
+      cycles++;
+      let j = i;
+      while (!visited[j]) { visited[j] = true; j = lv.initial[j]; }
+    }
+  }
+  return n - cycles;
+}
+
+// ============================================================
+//  Trouver les cycles dans un tableau minds[] sur les n premiers corps.
+//  Un cycle = liste de bodyIdx tels que minds[b0]=m1, et l'esprit m1
+//  devrait être dans son corps d'origine m1, mais il est dans b0.
+//
+//  IMPORTANT : on itère sur les bodyIdx, pas sur les mindIdx.
+//  Pour trouver le cycle contenant le corps i :
+//    - l'esprit dans i est minds[i] = m
+//    - l'esprit m devrait être dans le corps m (son corps d'origine)
+//    - mais le corps m contient un autre esprit minds[m]
+//  On suit la chaîne : i → (corps dont l'esprit devrait être dans i) → ...
+//  En pratique on construit la permutation inverse pour trouver les cycles proprement.
+// ============================================================
+function findCycles(mindsArr, n) {
+  // bodyOf[m] = corps qui contient l'esprit m (inverse de mindsArr)
+  const bodyOf = new Array(mindsArr.length);
+  for (let b = 0; b < mindsArr.length; b++) bodyOf[mindsArr[b]] = b;
+
+  const visited = new Array(n).fill(false);
+  const cycles = [];
+
+  for (let start = 0; start < n; start++) {
+    if (visited[start] || mindsArr[start] === start) { visited[start] = true; continue; }
+    // Construire le cycle : on part du corps start,
+    // l'esprit qui devrait y être est start lui-même,
+    // mais il est ailleurs. On suit où est l'esprit "start" → bodyOf[start],
+    // puis l'esprit qui devrait être dans bodyOf[start] est bodyOf[start] lui-même... non.
+    //
+    // Approche directe : cycle de la permutation σ où σ(i) = minds[i]
+    // Un k-cycle (i0 i1 ... i_{k-1}) signifie minds[i0]=i1, minds[i1]=i2, ..., minds[i_{k-1}]=i0
+    // Pour résoudre ce cycle on veut : swap(i_{k-1}, i_{k-2}), ..., swap(i1, i0)
+    const cycle = [];
+    let j = start;
+    while (!visited[j] && j < n) {
+      visited[j] = true;
+      cycle.push(j);
+      j = mindsArr[j]; // suivre l'esprit : le corps j contient l'esprit mindsArr[j]
+      if (j >= n) break; // esprit d'un helper dans un corps principal : on arrête
+    }
+    if (cycle.length >= 2) cycles.push(cycle);
+  }
+  return cycles;
+}
+
+// ============================================================
+//  INIT / RESET
+// ============================================================
+function init() {
+  const sel = document.getElementById('levelSelector');
+  sel.innerHTML = '';
+  LEVELS.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.className = 'level-btn' + (i === levelIdx ? ' active' : '');
+    b.textContent = `Niv. ${i+1}`;
+    b.onclick = () => { levelIdx = i; resetLevel(); };
+    sel.appendChild(b);
+  });
+  resetLevel();
+}
+
+function resetLevel() {
+  const lv = LEVELS[levelIdx];
+  minds = [...lv.initial];
+  usedPairs = new Set(lv.initialUsedPairs || []);
+  selected = null;
+  swapCount = 0;
+  logEntries = [];
+  helpers = [];
+  document.getElementById('hintBox').style.display = 'none';
+  document.getElementById('winModal').classList.remove('show');
+  document.querySelectorAll('.level-btn').forEach((b,i) => b.classList.toggle('active', i === levelIdx));
+  document.getElementById('scenarioDesc').innerHTML = lv.desc;
+  render();
+  addLog('Niveau réinitialisé. Clique sur deux corps pour les échanger.', 'reset');
+}
+
+// ============================================================
+//  RENDER
+// ============================================================
+function render() {
+  const lv = LEVELS[levelIdx];
+
+  const row = document.getElementById('charsRow');
+  row.innerHTML = '';
+  for (let i = 0; i < lv.chars.length; i++) row.appendChild(makeCharCard(i));
+
+  const helperRow = document.getElementById('helperRow');
+  const helperLabel = document.getElementById('helperLabel');
+  helperRow.innerHTML = '';
+  if (helpers.length > 0) {
+    helperLabel.classList.add('visible');
+    for (let i = 0; i < helpers.length; i++) row.appendChild(makeCharCard(lv.chars.length + i));
+  } else {
+    helperLabel.classList.remove('visible');
+  }
+
+  const wrong = countWrongMain();
+  document.getElementById('swapCount').textContent = swapCount;
+  document.getElementById('minSwaps').textContent = computeMin();
+  document.getElementById('wrongCount').textContent = wrong;
+  const total = lv.chars.length;
+  document.getElementById('progressFill').style.width = `${((total - wrong) / total) * 100}%`;
+
+  updateTheory();
+
+  const logList = document.getElementById('logList');
+  logList.innerHTML = logEntries.length === 0
+    ? '<div class="log-item" style="color:var(--muted); border-left-color:var(--muted);">Aucun échange effectué.</div>'
+    : logEntries.map((e, i) => `<div class="log-item ${e.type}"><span class="log-step">#${i+1}</span>${e.msg}</div>`).join('');
+  logList.scrollTop = logList.scrollHeight;
+}
+
+function makeCharCard(bodyIdx) {
+  const lv = LEVELS[levelIdx];
+  const mindIdx = minds[bodyIdx];
+  const bodyOwner = getBodyOwner(bodyIdx);
+  const mindOwner = getMindOwner(mindIdx);
+  const atHome = (mindIdx === bodyIdx) && (bodyIdx < lv.chars.length);
+
+  const card = document.createElement('div');
+  card.className = 'char-card';
+
+  const slot = document.createElement('div');
+  slot.className = 'body-slot' +
+    (selected === bodyIdx ? ' selected' : '') +
+    (atHome ? ' target-reached' : '');
+  slot.title = `Corps de ${bodyOwner.name} — Esprit de ${mindOwner.name}`;
+  slot.onclick = () => handleClick(bodyIdx);
+  slot.innerHTML = `
+    <span>${bodyOwner.emoji}</span>
+    <span class="mind-tag" style="background:${mindOwner.color}25;color:${mindOwner.color};border:1px solid ${mindOwner.color}55">${mindOwner.emoji}</span>
+  `;
+
+  const name = document.createElement('div');
+  name.className = 'char-name';
+  name.textContent = bodyOwner.name;
+
+  card.appendChild(slot);
+  card.appendChild(name);
+  return card;
+}
+
+// ============================================================
+//  INTERACTION
+// ============================================================
+function handleClick(bodyIdx) {
+  if (selected === null) { selected = bodyIdx; render(); return; }
+  if (selected === bodyIdx) { selected = null; render(); return; }
+
+  const a = selected, b = bodyIdx;
+  const key = pairKey(a, b);
+
+  if (usedPairs.has(key)) {
+    const mA = getMindOwner(minds[a]).name;
+    const mB = getMindOwner(minds[b]).name;
+    addLog(`❌ Les esprits de <b>${mA}</b> et <b>${mB}</b> ont déjà utilisé la machine ensemble — impossible ! Ajoute un assistant.`, 'reset');
+    selected = null;
+    render();
+    return;
+  }
+  doSwap(a, b);
+  selected = null;
+}
+
+function doSwap(a, b) {
+  const key = pairKey(a, b); // basé sur les esprits AVANT l'échange
+  usedPairs.add(key);
+  const mA_name = getMindOwner(minds[a]).name;
+  const mB_name = getMindOwner(minds[b]).name;
+  // Échanger les esprits
+  const tmp = minds[a]; minds[a] = minds[b]; minds[b] = tmp;
+  swapCount++;
+  const bodyA = getBodyOwner(a).name;
+  const bodyB = getBodyOwner(b).name;
+  addLog(`🔄 <b>${mA_name}</b> → corps de ${bodyB} &nbsp;|&nbsp; <b>${mB_name}</b> → corps de ${bodyA}`, 'swap');
+  render();
+  if (countWrongMain() === 0) setTimeout(showWin, 300);
+}
+
+function addLog(msg, type = '') { logEntries.push({ msg, type }); }
+
+// ============================================================
+//  AJOUT MANUEL D'UN ASSISTANT
+// ============================================================
+function addHelperManual() {
+  const emojis = ['🧑‍💻','🧑‍🔬','🧑‍🎨','🧑‍🚀','🧑‍🍳'];
+  const idx = minds.length;
+  helpers.push({ name: `Assistant ${helpers.length+1}`, emoji: emojis[helpers.length % emojis.length], color: '#f59e0b' });
+  minds.push(idx);
+  addLog(`➕ <b>Assistant ${helpers.length}</b> ajouté — corps neutre disponible.`, 'helper');
+  render();
+}
+
+// ============================================================
+//  THEORY PANEL
+// ============================================================
+function updateTheory() {
+  const lv = LEVELS[levelIdx];
+  const n = lv.chars.length;
+
+  // Cycles actuels (seulement corps principaux)
+  const cycles = findCycles(minds, n);
+  const cyclesStr = cycles.map(c => '(' + c.map(b => getBodyOwner(b).name).join(' → ') + ')');
+
+  // Cycles initiaux
+  const origCycles = findCycles(lv.initial, n);
+  const origStr = origCycles.map(c => '(' + c.map(b => lv.chars[b].name).join(' → ') + ')');
+
+  document.getElementById('theoryContent').innerHTML = `
+    <div style="margin-bottom:8px;color:var(--muted);font-size:11px;">Permutation initiale :</div>
+    <div class="perm-notation" style="margin-bottom:12px;">
+      ${origStr.length ? origStr.map(c=>`<span class="perm-cycle">${c}</span>`).join('') : '<span style="color:var(--success)">Identité</span>'}
+    </div>
+    <div style="margin-bottom:6px;color:var(--muted);font-size:11px;">Cycles restants :</div>
+    <div class="perm-notation">
+      ${cyclesStr.length ? cyclesStr.map(c=>`<span class="perm-cycle" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.4);color:#67e8f9">${c}</span>`).join('') : '<span style="color:var(--success)">✓ Tous résolus !</span>'}
+    </div>
+    <div class="formula-box">σ ∈ S${n} — groupe symétrique
+Paires d'esprits épuisées : ${usedPairs.size}
+Corps mal placés : ${countWrongMain()}
+Assistants : ${helpers.length}</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.6;">
+      Chaque <em>k</em>-cycle nécessite <em>k−1</em> transpositions.<br>
+      Si une paire est épuisée, un <strong>assistant</strong> sert d'intermédiaire.
+    </div>
+  `;
+}
+
+// ============================================================
+//  INDICE
+// ============================================================
+function showHint() {
+  const lv = LEVELS[levelIdx];
+  const n = lv.chars.length;
+  const hintBox = document.getElementById('hintBox');
+
+  if (countWrongMain() === 0) {
+    hintBox.innerHTML = '✅ Déjà résolu !';
+    hintBox.style.display = 'block';
+    return;
+  }
+
+  const cycles = findCycles(minds, n);
+  let bestA = -1, bestB = -1;
+
+  outer:
+  for (const cycle of cycles) {
+    // Un k-cycle (b0, b1, ..., b_{k-1}) tel que minds[b0]=b1, minds[b1]=b2, ..., minds[b_{k-1}]=b0
+    // Pour résoudre : swap(b_{k-1}, b_{k-2}), swap(b_{k-2}, b_{k-3}), ..., swap(b1, b0)
+    // On cherche une paire dans ce cycle dont les esprits n'ont pas encore échangé
+    for (let i = cycle.length - 1; i >= 1; i--) {
+      const a = cycle[i], b = cycle[i-1];
+      if (!usedPairs.has(pairKey(a, b))) { bestA = a; bestB = b; break outer; }
+    }
+    // Essai avec helpers
+    for (let h = n; h < minds.length; h++) {
+      if (!usedPairs.has(pairKey(cycle[0], h))) { bestA = cycle[0]; bestB = h; break outer; }
+    }
+  }
+
+  if (bestA === -1) {
+    hintBox.innerHTML = '💡 Tous les échanges sont bloqués — <strong>ajoute un assistant</strong> (➕) !';
+  } else {
+    const bA = getBodyOwner(bestA).name, mA = getMindOwner(minds[bestA]).name;
+    const bB = getBodyOwner(bestB).name, mB = getMindOwner(minds[bestB]).name;
+    hintBox.innerHTML = `💡 <strong>Échange suggéré :</strong> corps de <em>${bA}</em> (esprit ${mA}) ↔ corps de <em>${bB}</em> (esprit ${mB})`;
+  }
+  hintBox.style.display = 'block';
+}
+
+// ============================================================
+//  AUTO-SOLVE (algorithme de Keeler)
+// ============================================================
+function solveAuto() {
+  const lv = LEVELS[levelIdx];
+  const n = lv.chars.length;
+
+  // Simulation sur copies
+  const simMinds = [...minds];
+  const simUsed = new Set(usedPairs);
+  const simHelpersCount = [helpers.length]; // mutable count
+  const moves = []; // chaque move : { a, b, needHelper: bool }
+
+  function simPairKey(a, b) {
+    const mA = simMinds[a], mB = simMinds[b];
+    return `${Math.min(mA,mB)}-${Math.max(mA,mB)}`;
+  }
+  function simCanSwap(a, b) { return !simUsed.has(simPairKey(a, b)); }
+  function simSwap(a, b) {
+    simUsed.add(simPairKey(a, b));
+    const tmp = simMinds[a]; simMinds[a] = simMinds[b]; simMinds[b] = tmp;
+    moves.push({ a, b });
+  }
+  function simAddHelper() {
+    const idx = simMinds.length;
+    simMinds.push(idx);
+    simHelpersCount[0]++;
+    return idx;
+  }
+  function simWrong() {
+    let w = 0; for (let i = 0; i < n; i++) if (simMinds[i] !== i) w++; return w;
+  }
+
+  let iter = 0;
+  while (simWrong() > 0 && iter < 300) {
+    iter++;
+    const cycles = findCycles(simMinds, n);
+    if (cycles.length === 0) break;
+
+    let madeSwap = false;
+    for (const cycle of cycles) {
+      // Essayer de résoudre : swap(b_{k-1}, b_{k-2}), ...
+      for (let i = cycle.length - 1; i >= 1; i--) {
+        const a = cycle[i], b = cycle[i-1];
+        if (simCanSwap(a, b)) { simSwap(a, b); madeSwap = true; break; }
+      }
+      if (madeSwap) break;
+    }
+
+    if (!madeSwap) {
+      // Bloquer — ajouter un helper et l'injecter dans le premier cycle bloqué
+      const h = simAddHelper();
+      moves.push({ addHelper: true }); // marqueur pour créer le helper avant d'appliquer
+      const cycles2 = findCycles(simMinds, n);
+      if (cycles2.length === 0) break;
+      const cycle = cycles2[0];
+      // Injecter le helper dans le cycle : swap(h, cycle[0])
+      // Le helper a l'esprit h (neuf), donc la paire (h, minds[cycle[0]]) est toujours libre
+      if (simCanSwap(h, cycle[0])) {
+        simSwap(h, cycle[0]);
+      } else {
+        // Chercher un membre du cycle avec qui le helper peut échanger
+        for (const ci of cycle) {
+          if (simCanSwap(h, ci)) { simSwap(h, ci); break; }
+        }
+      }
+    }
+  }
+
+  if (moves.filter(m => !m.addHelper).length === 0) {
+    addLog('✅ Déjà résolu !', 'success');
+    return;
+  }
+
+  const realMoves = moves.filter(m => !m.addHelper).length;
+  addLog(`⚡ Solution automatique : ${realMoves} échange(s).`, 'helper');
+
+  let i = 0;
+  const emojis = ['🧑‍💻','🧑‍🔬','🧑‍🎨','🧑‍🚀','🧑‍🍳'];
+  function step() {
+    if (i >= moves.length || countWrongMain() === 0) return;
+    const mv = moves[i]; i++;
+    if (mv.addHelper) {
+      // Ajouter le helper en vrai
+      const idx = minds.length;
+      helpers.push({ name: `Assistant ${helpers.length+1}`, emoji: emojis[helpers.length % emojis.length], color: '#f59e0b' });
+      minds.push(idx);
+      addLog(`➕ <b>Assistant ${helpers.length}</b> ajouté automatiquement.`, 'helper');
+      render();
+      setTimeout(step, 400);
+      return;
+    }
+    doSwap(mv.a, mv.b);
+    if (countWrongMain() > 0) setTimeout(step, 600);
+  }
+  step();
+}
+
+// ============================================================
+//  WIN
+// ============================================================
+function showWin() {
+  const min = computeMin();
+  const diff = swapCount - min;
+  document.getElementById('winSwaps').textContent = swapCount;
+  document.getElementById('winMin').textContent = min;
+  document.getElementById('winMsg').innerHTML =
+    `Tous les esprits sont dans leur corps d'origine.<br>` +
+    (diff <= 2 ? '🏆 Excellent — optimal ou quasi-optimal !' : `${diff} échange(s) de plus que le minimum théorique.`);
+  document.getElementById('winModal').classList.add('show');
+  addLog('🎉 Permutation résolue !', 'success');
+}
+
+function nextLevel() {
+  levelIdx = (levelIdx + 1) % LEVELS.length;
+  document.getElementById('winModal').classList.remove('show');
+  resetLevel();
+}
+
+// ============================================================
+//  BOOT
+// ============================================================
+init();
+</script>
+</body>
+</html>
